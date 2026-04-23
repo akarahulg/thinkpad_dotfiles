@@ -1,0 +1,12 @@
+#!/bin/bash
+
+awk -F: '/cpu MHz/ {
+    sum += $2
+    count++
+}
+END {
+    if (count > 0)
+        printf "%.0f\n", sum / count
+    else
+        print "N/A"
+}' /proc/cpuinfo

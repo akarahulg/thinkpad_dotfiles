@@ -2,33 +2,55 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 26,
+    "height": 32,
 
-    // Replaced 'mpris' with 'custom/media'
-    "modules-left": ["niri/workspaces", "niri/window"],
+    // Replaced ext/workspaces with dwl/tags
+    "modules-left": ["dwl/tags", "wlr/taskbar", "dwl/window"],
     "modules-right": [
-        "custom/media",
-        "custom/updates",
-        "disk",
-        "battery",
-        "backlight", // <-- Use the default Waybar backlight module
-        "pulseaudio",
-        "tray",
-        "clock",
-        "custom/power"
-    ],
+  "custom/media",
+  "custom/updates",
+  "disk",
+  "temperature",
+  "custom/cpu_freq",
+  "pulseaudio",
+  "battery",
+  "backlight",
+  "tray",
+  "custom/layout",
+  "clock",
+  "custom/power"
+],
 
-    "niri/workspaces": {
-        "format": "{icon}",
-        "format-icons": {
-            "default": "",
-            "focused": ""
-        }
+	"dwl/tags": {
+        "num-tags": 9,
+		"format":"{}",
+        "tag-labels": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+        "on-scroll-up": "mmsg -d viewtoleft_have_client",
+        "on-scroll-down": "mmsg -d viewtoright_have_client"
     },
-    "niri/window": {
+
+    // ---- TASKBAR ----
+    "wlr/taskbar": {
+        "format": "{icon}",
+        "icon-size": 16,
+        "tooltip-format": "{title}",
+        "on-click": "activate",
+        "on-click-right": "close"
+    },
+
+    "custom/layout": {
+    "exec": "mmsg -g -l | awk '{print $NF}'",
+    "interval": 2,
+    "tooltip": false,
+    "format": "[{}]"
+    },
+
+    // ---- WINDOW ----
+    "dwl/window": {
         "format": "{}",
         "max-length": 50
     },
+
     "tray": {
         "icon-theme": "Papirus",
         "icon-size": 16,
@@ -39,42 +61,46 @@
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
         "interval": 1
     },
+
     "disk": {
         "interval": 30,
         "format": " {percentage_used}%",
         "path": "/home"
     },
+
     "pulseaudio": {
         "format": "{icon}{volume}%",
-        "format-muted": " Muted",
+        "format-muted": "Muted",
         "format-icons": {
             "default": [" ", " ", " "]
         },
         "on-click": "pamixer --toggle-mute",
         "on-click-right": "pavucontrol"
     },
+
     "custom/power": {
         "format": " ",
         "tooltip": false,
         "on-click": "~/.config/waybar/scripts/powermenu"
     },
-    // This is the new custom module using your zscroll method
-	"custom/media": {
-      "escape": false, // <-- CHANGED to render Pango markup
-      "exec": "~/.config/waybar/scripts/music_panel",
-      "format": "{}", // <-- CHANGED as script now provides the icon
-      "max-length": 25,
-      "on-click": "~/.config/waybar/scripts/toggle_players",
-      "on-click-right": "playerctl -a stop",
-      "on-scroll-down": "playerctl previous",
-      "on-scroll-up": "playerctl next"
+
+    "custom/media": {
+        "escape": false,
+        "exec": "~/.config/waybar/scripts/music_panel",
+        "format": "{}",
+        "max-length": 25,
+        "on-click": "~/.config/waybar/scripts/toggle_players",
+        "on-click-right": "playerctl -a stop",
+        "on-scroll-down": "playerctl previous",
+        "on-scroll-up": "playerctl next"
     },
-	"custom/updates": {
-        "format": "  {}", // Icon + Number Placeholder
+
+    "custom/updates": {
+        "format": "  {}",
         "exec": "~/.config/waybar/scripts/check-updates",
         "return-type": "json",
-        "interval": 100, // Check every 30 minutes
-        "on-click": "kitty --hold sudo pacman -Syyu" // Change 'kitty' to your terminal
+        "interval": 1800,
+        "on-click": "kitty --hold sudo pacman -Syyu"
     },
     "battery": {
         "interval": 30,
@@ -82,20 +108,31 @@
         "format-charging": " {capacity}%",
         "format-plugged": " {capacity}%",
         "format-icons": ["", "", "", "", ""],
-        "tooltip": true
+        "tooltip": true,
+        "critical-threshold": 15
     },
+
     "backlight": {
-        "device": "intel_backlight", // Change if your device is different
+        "device": "intel_backlight",
         "format": " {icon}{percent}%",
-        "format-icons": [
-            "🌑", // 0-19%
-            "🌘", // 20-39%
-            "🌗", // 40-59%
-            "🌖", // 60-79%
-            "🌕"  // 80-100%
-        ],
+        "format-icons": ["🌑", "🌘", "🌗", "🌖", "🌕"],
         "on-scroll-down": "brightnessctl set +5%",
         "on-scroll-up": "brightnessctl set 5%-",
+        "on-click": "brightnessctl set 40%",
         "tooltip": false
-    }
+    },
+    "temperature": {
+    "interval": 5,
+    "format": "{temperatureC}°C",
+    "format-critical": " {temperatureC}°C",
+    "critical-threshold": 80,
+    "hwmon-path": "/sys/class/hwmon/hwmon0/temp1_input"
+},
+"custom/cpu_freq": {
+    "exec": "~/.config/waybar/scripts/cpu",
+    "interval": 1,
+    "format": "  {}MHz",
+    "tooltip": false
+}
+
 }
